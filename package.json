@@ -1,6 +1,6 @@
 {
   "name": "opencode-system-monitor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Compact SYSTEM panel in the OpenCode TUI sidebar: CPU, memory, disk, with clickable process popups",
   "main": "./index.js",

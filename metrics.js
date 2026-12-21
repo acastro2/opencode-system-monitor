@@ -1,8 +1,9 @@
 // System metrics sampler for the OpenCode TUI sidebar.
 //
-// Linux reads /proc/meminfo for available memory. Other platforms fall back
-// to os.freemem().
+// Linux reads /proc/meminfo for available memory. macOS reads vm_stat for used
+// memory, matching Activity Monitor. Other platforms fall back to os.freemem().
 
+import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 
@@ -36,8 +37,27 @@ function sampleCpu() {
   return clamp(100 * (1 - idle / total), 0, 100)
 }
 
+function darwinUsedBytes() {
+  try {
+    const out = execFileSync("/usr/bin/vm_stat", { encoding: "utf8", timeout: 1000 })
+    const pageSize = Number(/page size of (\d+) bytes/.exec(out)?.[1])
+    const read = (label) => {
+      const match = new RegExp(`^${label}:\\s+([\\d,]+)\\.?\\s*$`, "m").exec(out)
+      return match ? Number(match[1].replace(/,/g, "")) : NaN
+    }
+    const used = (read("Anonymous pages") - read("Pages purgeable") + read("Pages wired down") + read("Pages occupied by compressor")) * pageSize
+    return Number.isFinite(used) && used >= 0 ? used : null
+  } catch {
+    return null
+  }
+}
+
 function sampleMemory() {
   const total = os.totalmem()
+  if (process.platform === "darwin") {
+    const used = darwinUsedBytes()
+    if (used !== null) return { percent: total > 0 ? clamp((used / total) * 100, 0, 100) : 0 }
+  }
   let available = os.freemem()
   try {
     const info = fs.readFileSync("/proc/meminfo", "utf8")
