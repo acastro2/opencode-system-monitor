@@ -22,7 +22,7 @@ Click `CPU`, `MEMORY`, or `DISK` to open a process popup:
 Add it to `plugins` in your OpenCode config:
 
 ```jsonc
-"plugins": ["acastro2/opencode-system-monitor#v0.1.0"]
+"plugins": ["acastro2/opencode-system-monitor#v0.1.1"]
 ```
 
 OpenCode fetches the package by git tag. The sidebar panel lives in `tui.js`; the package root `index.js` is a no-op server half.
@@ -30,7 +30,7 @@ OpenCode fetches the package by git tag. The sidebar panel lives in `tui.js`; th
 ## What it reads
 
 - CPU: `os.cpus()` time delta, sampled every second.
-- Memory: `/proc/meminfo` `MemAvailable` on Linux; `os.freemem()` elsewhere.
+- Memory: `/proc/meminfo` `MemAvailable` on Linux; `/usr/bin/vm_stat` on macOS (Anonymous pages minus Pages purgeable, plus Pages wired down and Pages occupied by compressor, the same total as Activity Monitor's Memory Used); `os.freemem()` elsewhere or when either source fails.
 - Disk: `fs.statfsSync("/")`, with used = blocks minus free blocks and free = blocks available to the user.
 - Uptime: `os.uptime()`.
 
