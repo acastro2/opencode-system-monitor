@@ -39,7 +39,7 @@ function sampleCpu() {
 
 function darwinUsedBytes() {
   try {
-    const out = execFileSync("/usr/bin/vm_stat", { encoding: "utf8", timeout: 1000 })
+    const out = execFileSync("/usr/bin/vm_stat", { encoding: "utf8", timeout: 1000, stdio: ["ignore", "pipe", "ignore"] })
     const pageSize = Number(/page size of (\d+) bytes/.exec(out)?.[1])
     const read = (label) => {
       const match = new RegExp(`^${label}:\\s+([\\d,]+)\\.?\\s*$`, "m").exec(out)
